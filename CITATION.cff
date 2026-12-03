@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use PUFFER or its experimental datasets in your research, please cite this repository as follows."
+title: "Small Data, Big Slowdowns: Cost-Effective Detection of Optimizer-Induced Performance Issues via Data-Aware Testing"
+type: software
+authors:
+  - family-names: "Zhang"
+    given-names: "Zhaoyang"
+    affiliation: "Renmin University of China"
+    email: "zhaoyangzhang@ruc.edu.cn"
+  - family-names: "Rong"
+    given-names: "Yankai"
+    affiliation: "Renmin University of China"
+    email: "yankairong@ruc.edu.cn"
+  - family-names: "Liu"
+    given-names: "Shuang"
+    affiliation: "Renmin University of China"
+    email: "Shuang.Liu@ruc.edu.cn"
+  - family-names: "Du"
+    given-names: "Xiaoyong"
+    affiliation: "Renmin University of China"
+    email: "duyong@ruc.edu.cn"
+version: "v1.0.0"
+license: "MIT"
+repository-code: "https://github.com/ZhaoyungZhang/PUFFER"
+url: "https://github.com/ZhaoyungZhang/PUFFER"
+keywords:
+  - database-testing
+  - query-optimizer
+  - performance-testing
+  - fuzzing
+  - differential-testing
+  - sqlancer

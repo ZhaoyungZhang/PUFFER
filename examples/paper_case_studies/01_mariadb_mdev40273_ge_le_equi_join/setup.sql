@@ -1,0 +1,91 @@
+-- Case Study 01: MariaDB MDEV-40273 (Paper Figure 1)
+-- Self-contained 3-table schema (1,000 rows per table; 3,000 rows total)
+-- illustrating equality-equivalent >= and <= join predicates missing ref access.
+
+DROP DATABASE IF EXISTS puffer_case_mariadb_mdev40273;
+CREATE DATABASE puffer_case_mariadb_mdev40273;
+USE puffer_case_mariadb_mdev40273;
+
+SET SESSION optimizer_switch = DEFAULT;
+SET SESSION optimizer_prune_level = DEFAULT;
+SET SESSION optimizer_search_depth = DEFAULT;
+SET SESSION join_cache_level = DEFAULT;
+SET SESSION max_statement_time = 0;
+
+SET @N := 1000;
+SET @MATCH_N := 10;
+
+CREATE TABLE t1 (
+  c0 BIGINT NOT NULL,
+  c1 BIGINT NOT NULL,
+  c2 DOUBLE NOT NULL,
+  KEY i_t1_c1 (c1)
+) ENGINE=InnoDB;
+
+CREATE TABLE t2 (
+  c0 BIGINT NOT NULL,
+  c1 BIGINT NOT NULL,
+  c2 DOUBLE NOT NULL,
+  c3 VARCHAR(64) NOT NULL,
+  c4 BIGINT NOT NULL,
+  c5 DOUBLE NOT NULL,
+  c6 VARCHAR(64) NOT NULL,
+  KEY i_t2_c1 (c1)
+) ENGINE=InnoDB;
+
+CREATE TABLE t3 (
+  c0 BIGINT NOT NULL,
+  c1 BIGINT NOT NULL,
+  c2 DOUBLE NOT NULL,
+  c3 VARCHAR(64) NOT NULL,
+  c4 BIGINT NOT NULL,
+  KEY i_t3_c0 (c0),
+  KEY i_t3_c1 (c1),
+  KEY i_t3_c0_c1 (c0, c1)
+) ENGINE=InnoDB;
+
+CREATE TEMPORARY TABLE seq_1_to_1000(n INT NOT NULL PRIMARY KEY) ENGINE=MEMORY;
+
+INSERT INTO seq_1_to_1000(n)
+SELECT ones.d + 10 * tens.d + 100 * hundreds.d + 1 AS n
+FROM
+  (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+   UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) AS ones
+CROSS JOIN
+  (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+   UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) AS tens
+CROSS JOIN
+  (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+   UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) AS hundreds
+WHERE ones.d + 10 * tens.d + 100 * hundreds.d + 1 <= @N;
+
+INSERT INTO t1(c0, c1, c2)
+SELECT
+  n,
+  1000000 + n,
+  n MOD 5
+FROM seq_1_to_1000;
+
+INSERT INTO t2(c0, c1, c2, c3, c4, c5, c6)
+SELECT
+  n,
+  CASE WHEN n <= @MATCH_N THEN 3000000 + n ELSE 2000000 + n END,
+  n * 1.0,
+  CONCAT('t2_', n),
+  n,
+  n * 2.0,
+  CONCAT('payload_', n MOD 10)
+FROM seq_1_to_1000;
+
+INSERT INTO t3(c0, c1, c2, c3, c4)
+SELECT
+  1000000 + n,
+  3000000 + n,
+  n * 3.0,
+  CONCAT('t3_', n),
+  n
+FROM seq_1_to_1000;
+
+DROP TEMPORARY TABLE seq_1_to_1000;
+
+ANALYZE TABLE t1, t2, t3;

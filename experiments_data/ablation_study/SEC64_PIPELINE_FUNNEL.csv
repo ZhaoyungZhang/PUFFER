@@ -1,0 +1,7 @@
+stage,count,note
+EXPLAIN_variant_pairs,1961922,Total 1h Full variant pairs evaluated across 5 DBMSs
+Distinct_normalized_pairs_timed,319477,Non-identical plan pairs timed after normalization (83.72% skipped)
+Stage_I_candidates,6653,"Admitted by Stage I 3x3 screening (97.9% timed pairs discarded); 1,143 in Cells B and C"
+L1_deduped_pairs,2980,After L1 plan-pair deduplication (55.2% reduction from Stage I)
+L2_families,748,After L2 plan-delta clustering (88.8% cumulative compression from Stage I)
+L3_validated_PPIs,256,"179 Amplified, 10 Activated, 67 Sustained (242 TP / 256 = 94.5% precision; 492 spurious removed)"

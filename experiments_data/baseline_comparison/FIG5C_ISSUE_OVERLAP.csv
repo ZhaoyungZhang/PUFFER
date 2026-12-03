@@ -1,0 +1,10 @@
+set_group,description,distinct_count,notes
+PUFFER,PUFFER-only,32,"32 of 37 unique issues (86.5%) are exclusive to PUFFER; 5 overlap with HULK, PUPPY, or SCor"
+PUFFER (Total),PUFFER Total Unique,37,"11 MySQL + 9 MariaDB + 11 TiDB + 6 CockroachDB across all 4 optimizer components"
+SCor,SCor-only,10,"13 total unique issues minus 3 overlapping issues (shared with PUFFER, HULK, or PUPPY)"
+HULK,HULK-only,7,"13 total unique issues minus 6 overlapping issues (shared with PUFFER, PUPPY, or SCor)"
+PUPPY,PUPPY-only,5,"11 total unique issues minus 6 overlapping issues (shared with PUFFER, HULK, or SCor)"
+AMOEBA,"AMOEBA-only (CRDB)",4,"CockroachDB only; 0 overlap with other tools"
+CERT,"CERT-only (CE only, 0 >=10x Perf)",4,"Cardinality estimation issues only (MySQL 2, TiDB 1, CRDB 1); 0 overlap with other tools"
+SHARED_PATTERNS,Cross-tool overlapping issues,9,"5 issues shared between PUFFER and {HULK, PUPPY, SCor}; 4 issues shared among {HULK, PUPPY, SCor}"
+UNION (ALL 6 TOOLS),Total distinct issues (Fig. 5c),71,"32 PUFFER-only + 5 PUFFER-shared + 34 baseline-only = 71 distinct issues (PUFFER 37 vs. 5-baseline union 39)"

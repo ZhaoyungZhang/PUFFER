@@ -1,0 +1,6 @@
+SELECT t1.c1 AS ref0, t0.c0
+FROM t1
+INNER JOIN t0 ON t1.c0 = t0.c0
+WHERE t1.c0 IS NULL
+ORDER BY t0.c3, t0.c0 DESC
+LIMIT 2;

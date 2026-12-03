@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  java-core:
+    name: Java Build & PUFFER Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+      - name: Run PUFFER offline JUnit tests
+        run: >
+          mvn -B -Djacoco.skip=true test
+          -Dtest='sqlancer.common.perfhint.**,*Performance*,*WeTune*,*ExpandedQueryGenerator*,!TestCockroachDBPerformanceHint,!TestMySQLPerformanceHint'
+          -DfailIfNoTests=true
+      - name: Package PUFFER JAR
+        run: mvn -B -DskipTests package
+
+  wetune-worker:
+    name: WeTune Static Worker Build & Preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+      - name: Build, test, and smoke-check WeTune worker
+        working-directory: tools/wetune-static-worker
+        run: |
+          ./gradlew --no-daemon test installDist
+          ready_output="$(./build/install/wetune-static-worker/bin/wetune-static-worker </dev/null)"
+          printf '%s\n' "$ready_output"
+          printf '%s\n' "$ready_output" | grep -Fq '"status":"ready"'
+
+  python-stage2:
+    name: Python Unit Tests, Shell Syntax & Stage II Dry-Run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pytest
+          pip install -r scripts/pdg_validation/requirements.txt
+      - name: Check wrapper script syntax
+        run: bash -n scripts/*.sh
+      - name: Run Stage II & investigator unit tests
+        run: pytest -q test/pdg_validation test/puffer_case_investigator
+      - name: Verify paper claims against experiments_data
+        run: python3 scripts/reproduce_paper_claims.py --quiet
+      - name: Run Stage II quickstart dry-run
+        run: |
+          STAGE2_OUT_DIR="/tmp/puffer_stage2_ci"
+          rm -rf "$STAGE2_OUT_DIR"
+          python3 scripts/pdg_validation/01_deduplicate.py \
+            --input-root examples/stage2_quickstart/cases \
+            --dbms mysql \
+            --output-dir "$STAGE2_OUT_DIR/l1"
+          python3 scripts/pdg_validation/02_cluster.py \
+            --input-ir "$STAGE2_OUT_DIR/l1/case_deltas.jsonl" \
+            --dbms mysql \
+            --output-dir "$STAGE2_OUT_DIR/l2" \
+            --threshold 0.70
+          python3 scripts/pdg_validation/03_scale_validate.py \
+            --representatives "$STAGE2_OUT_DIR/l2/family_representatives.tsv" \
+            --dbms mysql \
+            --output-dir "$STAGE2_OUT_DIR/l3" \
+            --config configs/puffer-case-investigator-v1.toml \
+            --profile mysql-local \
+            --scale 10 \
+            --warmups 1 \
+            --rounds 5 \
+            --query-timeout-s 20 \
+            --min-speedup 3.0 \
+            --amplification-gap-multiplier 2.0 \
+            --scaled-min-gap-ms 5.0 \
+            --dry-run

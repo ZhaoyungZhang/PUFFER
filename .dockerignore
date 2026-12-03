@@ -1,0 +1,35 @@
+# Git & CI metadata
+.git
+.github
+
+# Prebuilt build artifacts (built cleanly inside multi-stage Docker builder)
+target/
+dependency-reduced-pom.xml
+pom.xml.*
+release.properties
+.gradle/
+tools/wetune-static-worker/.gradle/
+tools/wetune-static-worker/build/
+
+# Runtime & evaluation outputs
+evaluation/
+logs/
+*.log
+databases/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS metadata
+.idea/
+.vscode/
+.classpath
+.project
+.factorypath
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: ${PUFFER_MYSQL_IMAGE:-mysql:9.7.1}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PUFFER_MYSQL_PASSWORD:-sqlancer}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+
+  puffer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      HOST: mysql
+      PORT: "3306"
+      USERNAME: root
+      PASSWORD: ${PUFFER_MYSQL_PASSWORD:-sqlancer}
+      PUFFER_MYSQL_PASSWORD: ${PUFFER_MYSQL_PASSWORD:-sqlancer}
+      MYSQL_EXPECTED_VERSION_PREFIX: ${MYSQL_EXPECTED_VERSION_PREFIX:-}
+      DURATION_SECONDS: ${DURATION_SECONDS:-25}
+      MAX_CAMPAIGN_DURATION_SECONDS: ${MAX_CAMPAIGN_DURATION_SECONDS:-25}
+      WORKERS: ${WORKERS:-2}
+      PERF_QUERY_REWRITE_PROVIDER: ${PERF_QUERY_REWRITE_PROVIDER:-wetune-static}
+    volumes:
+      - ../evaluation:/workspace/PUFFER/evaluation

@@ -1,0 +1,4 @@
+scaling_method,num_representatives,data_fidelity_pct,exact_plan_pair_amp_pct,both_exact_and_fidelity_pct,median_10x_slowdown_x,mean_scaleup_overhead_max_s
+PDG-IR,38,92.3,84.2,68.4,167.6,1.1
+Row Duplication,38,15.4,60.5,10.5,-,-
+Uniform Append,38,17.1,65.8,0.0,24.2,-
